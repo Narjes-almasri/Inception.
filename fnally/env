@@ -1,0 +1,15 @@
+DOMAIN_NAME=naalmasr.42.fr
+CERTS_KEY=/etc/ssl/private/nginx-selfsigned.key
+CERTS_CRT=/etc/ssl/certs/nginx-selfsigned.crt
+MYSQL_DATABASE=wordpress
+MYSQL_USER=narjosa
+MYSQL_PASSWORD=nars12345
+MYSQL_ROOT_PASSWORD=rootpassword
+WP_TITLE=Inception
+WP_URL=https://naalmasr.42.fr
+WP_ADMIN_USER=narjosa
+WP_ADMIN_PASSWORD=nars12345
+WP_ADMIN_EMAIL=admin@naalmasr.42.fr
+WP_USER=nars
+WP_USER_PASSWORD=nars12345
+WP_USER_EMAIL=editor@naalmasr.42.fr
