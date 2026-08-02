@@ -16,7 +16,7 @@ All containers share a single custom Docker network, and their data is stored in
 
 ## Project Description
 
-The goal of this project is to deploy a complete WordPress stack with a secure and reproducible Docker-based architecture. The source tree is split by service, with each container having its own Dockerfile, configuration files, and startup script:
+The goal of this project is to deploy a complete WordPress stack with a secure and reproducible Docker-based architecture. The source tree is split by service, with each container having its own Docker build context and configuration.
 
 - `srcs/docker-compose.yml` defines the service topology and shared network.
 - `srcs/requirements/nginx/` contains the NGINX image, SSL configuration, and entrypoint script.
@@ -42,7 +42,7 @@ Main design choices:
 | Size      | GBs (full OS)       | MBs (shared OS kernel)     |
 | Use case  | Full OS environment | Single application/service |
 
-Virtual machines run a complete operating system on virtualized hardware. Docker containers share the host's OS kernel and only package the application and its dependencies. Containers are lighter and faster to start, but provide less isolation than VMs.
+Virtual machines run a complete operating system on virtualized hardware. Docker containers share the host's OS kernel and only package the application and its dependencies. Containers are lighter and faster to start, which makes them ideal for this project.
 
 #### Secrets vs Environment Variables
 
@@ -75,7 +75,7 @@ This project uses a custom bridge network named `inception`. Containers communic
 | Data location | Docker's storage area (by default) | Any host path        |
 | Subject rule  | ✅ Required                        | ❌ Forbidden         |
 
-This project uses **named volumes** (`wordpress` and `mariadb`) created with a local driver pointing to `$(HOME)/data/` on the host. This keeps the data under the current user's home directory while still using named volumes.
+This project uses **named volumes** (`wordpress` and `mariadb`) created with a local driver pointing to `$(HOME)/data/` on the host. This keeps the data under the current user's home directory while still using Docker-managed volumes.
 
 ---
 
@@ -96,7 +96,41 @@ git clone <your-repo-url>
 cd inception
 ```
 
-**2. Build and start the project:**
+**2. Create and configure the `.env` file:**
+
+First, make sure the `.env` file is properly set up:
+
+```bash
+touch srcs/.env
+```
+
+Then open it with the editor of your choice. You can use `nano`:
+
+```bash
+nano srcs/.env
+```
+
+Put the following variables inside it:
+
+```bash
+DOMAIN_NAME=naalmasr.42.fr
+CERTS_KEY=/etc/ssl/private/nginx-selfsigned.key
+CERTS_CRT=/etc/ssl/certs/nginx-selfsigned.crt
+MYSQL_DATABASE=wordpress
+MYSQL_USER=narjosa
+MYSQL_PASSWORD=nars12345
+MYSQL_ROOT_PASSWORD=rootpassword
+WP_TITLE=Inception
+WP_URL=https://naalmasr.42.fr
+WP_ADMIN_USER=narjosa
+WP_ADMIN_PASSWORD=nars12345
+WP_ADMIN_EMAIL=admin@naalmasr.42.fr
+WP_USER=nars
+WP_USER_PASSWORD=nars12345
+WP_USER_EMAIL=editor@naalmasr.42.fr
+```
+
+**3. Build and start the project:**
 
 ```bash
 make
@@ -109,7 +143,7 @@ This will:
 - Add `naalmasr.42.fr` to `/etc/hosts`
 - Build all images and start the containers
 
-**3. Access the site:**
+**4. Access the site:**
 
 Open your browser and go to:
 
@@ -147,7 +181,7 @@ make re       # Full reset and restart
 
 AI was used in this project for the following tasks:
 
-- **Understanding Docker concepts**: Asked AI to explain the difference between Docker containers and VMs, and how Docker networking works, to better understand the architecture before writing configuration files.
+- **Understanding Docker concepts**: Asked AI to explain the difference between Docker containers and VMs, and how Docker networking works, to better understand the architecture before writing configuration.
 - **Debugging shell scripts**: Used AI to identify and fix a MariaDB startup problem caused by an incompatible persisted datadir.
 - **NGINX configuration**: Asked AI to explain `fastcgi_pass` and the PHP-FPM request flow.
 - **Writing MariaDB SQL**: Used AI to clarify the correct SQL syntax for `CREATE USER`, `GRANT PRIVILEGES`, and `ALTER USER` in MariaDB.
